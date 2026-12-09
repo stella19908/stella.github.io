@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Stella 的专属空间</title>
     <style>
-        /* --- 全局样式，铺满全屏 --- */
+        /* --- 全局样式 --- */
         * {
             margin: 0;
             padding: 0;
@@ -13,7 +13,6 @@
             font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
         }
         body {
-            /* 动态渐变背景，看起来很大气 */
             background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #6b4c9a 100%);
             background-size: 200% 200%;
             animation: gradientBG 15s ease infinite;
@@ -34,7 +33,7 @@
         .hero {
             text-align: center;
             margin-top: 5vh;
-            margin-bottom: 50px;
+            margin-bottom: 40px;
         }
         .hero h1 {
             font-size: 3.5rem;
@@ -47,16 +46,7 @@
             color: rgba(255, 255, 255, 0.8);
         }
 
-        /* --- 主要内容区（卡片） --- */
-        .main-container {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 30px;
-            width: 100%;
-            max-width: 1000px;
-        }
-
+        /* --- 主卡片区 --- */
         .profile-card {
             background: rgba(255, 255, 255, 0.1);
             backdrop-filter: blur(10px);
@@ -64,7 +54,7 @@
             border-radius: 24px;
             padding: 40px;
             width: 100%;
-            max-width: 450px;
+            max-width: 600px; /* 稍微加宽一点，为了放下三个按钮 */
             text-align: center;
             box-shadow: 0 15px 35px rgba(0,0,0,0.2);
             transition: transform 0.3s;
@@ -75,7 +65,6 @@
 
         /* --- 头像上传区 --- */
         .avatar-wrap {
-            position: relative;
             width: 130px;
             height: 130px;
             margin: 0 auto 25px;
@@ -110,12 +99,7 @@
             margin-bottom: 25px;
         }
 
-        /* --- 按钮样式 --- */
-        .btn-group {
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-        }
+        /* --- 按钮通用样式 --- */
         .btn {
             padding: 14px 20px;
             border-radius: 12px;
@@ -156,7 +140,22 @@
             color: #fff;
         }
 
-        /* --- 弹窗 (Modal) 通用样式 --- */
+        /* --- 布局控制 --- */
+        .action-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        .action-row .btn {
+            flex: 1; /* 平分宽度 */
+        }
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr); /* 三列等宽 */
+            gap: 15px;
+        }
+
+        /* --- 弹窗 (Modal) --- */
         .modal {
             display: none;
             position: fixed;
@@ -178,11 +177,12 @@
             color: #333;
             padding: 40px;
             border-radius: 24px;
-            max-width: 600px;
+            max-width: 500px;
             width: 90%;
             position: relative;
             max-height: 80vh;
             overflow-y: auto;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
         }
         .close-btn {
             position: absolute;
@@ -194,16 +194,14 @@
         }
         .close-btn:hover { color: #333; }
 
-        /* 图片预览的特定样式 */
         #modalImg {
             max-width: 90vw;
             max-height: 85vh;
             border-radius: 12px;
-            box-shadow: 0 0 30px rgba(255,255,255,0.1);
         }
 
-        /* 日常生活内容的特定样式 */
-        .life-title {
+        /* 弹窗内容样式 */
+        .modal-title {
             font-size: 1.8rem;
             color: #2a5298;
             margin-bottom: 20px;
@@ -211,104 +209,109 @@
             border-bottom: 2px solid #eee;
             padding-bottom: 10px;
         }
-        .life-item {
-            margin-bottom: 20px;
-            padding: 15px;
-            background: #f8f9fa;
-            border-radius: 12px;
-            border-left: 4px solid #6b4c9a;
-        }
-        .life-item h3 {
-            font-size: 1.1rem;
-            color: #333;
-            margin-bottom: 5px;
-        }
-        .life-item p {
-            font-size: 0.95rem;
-            color: #666;
-            line-height: 1.5;
+        .modal-body p {
+            font-size: 1rem;
+            color: #555;
+            line-height: 1.8;
+            margin-bottom: 15px;
         }
     </style>
 </head>
 <body>
 
-    <!-- 顶部标题区 -->
     <div class="hero">
         <h1>Stella's Space</h1>
         <p>欢迎来到我的全屏个人空间</p>
     </div>
 
-    <!-- 主卡片区 -->
-    <div class="main-container">
-        <div class="profile-card">
-            
-            <!-- 隐藏的文件上传 -->
-            <input type="file" id="fileInput" accept="image/*" style="display: none;">
-            
-            <!-- 头像上传区 -->
-            <div class="avatar-wrap" id="avatarBox" title="点击上传照片">
-                <span id="avatarText">+</span>
-                <img id="avatarImg" src="" alt="我的照片">
-            </div>
-            <div class="upload-tip">点击上方区域上传你的照片</div>
+    <div class="profile-card">
+        <input type="file" id="fileInput" accept="image/*" style="display: none;">
+        
+        <div class="avatar-wrap" id="avatarBox" title="点击上传照片">
+            <span id="avatarText">+</span>
+            <img id="avatarImg" src="" alt="我的照片">
+        </div>
+        <div class="upload-tip">点击上方区域上传你的照片</div>
 
-            <!-- 按钮群 -->
-            <div class="btn-group">
-                <button class="btn btn-primary" id="viewPhotoBtn">🖼️ 查看照片</button>
-                <button class="btn btn-outline" id="lifeBtn">☕ 查看日常生活</button>
-                <button class="btn btn-danger" id="resetBtn">🗑️ 重置照片</button>
-            </div>
+        <!-- 第一排：照片操作 -->
+        <div class="action-row">
+            <button class="btn btn-primary" id="viewPhotoBtn">🖼️ 查看照片</button>
+            <button class="btn btn-danger" id="resetBtn">🗑️ 重置照片</button>
+        </div>
+
+        <!-- 第二排：三个新分类按钮 -->
+        <div class="category-grid">
+            <button class="btn btn-outline" onclick="openModal('studyModal')">📚 学习</button>
+            <button class="btn btn-outline" onclick="openModal('lifeModal')">☕ 生活</button>
+            <button class="btn btn-outline" onclick="openModal('interestModal')">🎨 兴趣</button>
         </div>
     </div>
 
     <!-- 弹窗 1：查看大图 -->
     <div class="modal" id="imageModal">
-        <span class="close-btn" style="color: white; top: 20px; right: 30px;" id="closeImgModal">&times;</span>
+        <span class="close-btn" style="color: white; top: 20px; right: 30px;" onclick="closeModal('imageModal')">&times;</span>
         <img id="modalImg" src="" alt="照片大图">
     </div>
 
-    <!-- 弹窗 2：日常生活 -->
+    <!-- 弹窗 2：学习 -->
+    <div class="modal" id="studyModal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('studyModal')">&times;</span>
+            <h2 class="modal-title">📚 学习记录</h2>
+            <div class="modal-body">
+                <p>目前主攻方向是前端开发。从最开始的 HTML 标签，到现在能写出带有 CSS 动画和 JavaScript 交互的网页，感觉非常有成就感。</p>
+                <p>最近在 GitHub 上建了这个专属空间，记录自己的学习轨迹。下一个目标是深入学习 Vue 或 React！</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 弹窗 3：生活 -->
     <div class="modal" id="lifeModal">
         <div class="modal-content">
-            <span class="close-btn" id="closeLifeModal">&times;</span>
-            <h2 class="life-title">我的日常生活</h2>
-            
-            <div class="life-item">
-                <h3>📚 学习记录</h3>
-                <p>最近在死磕前端开发，虽然一开始连 HTML 是什么都不知道，但现在我已经成功建好这个网站啦！还在继续学 JavaScript。</p>
+            <span class="close-btn" onclick="closeModal('lifeModal')">&times;</span>
+            <h2 class="modal-title">☕ 日常生活</h2>
+            <div class="modal-body">
+                <p>周末喜欢找一家安静的咖啡店，点一杯拿铁，带上电脑或者一本书，享受属于自己的慢节奏时光。</p>
+                <p>偶尔也会去逛展、看场电影，或者和朋友一起去吃一顿好吃的火锅，给忙碌的生活充充电。</p>
             </div>
-            
-            <div class="life-item">
-                <h3>🎵 音乐与放松</h3>
-                <p>敲代码卡壳的时候，戴上耳机听一首周杰伦或者 Lo-Fi 音乐，立刻就能满血复活。</p>
-            </div>
-            
-            <div class="life-item">
-                <h3>☕ 周末时光</h3>
-                <p>喜欢在周末找一家安静的咖啡店，点一杯拿铁，看看书或者写写博客，享受属于自己的慢节奏。</p>
+        </div>
+    </div>
+
+    <!-- 弹窗 4：兴趣 -->
+    <div class="modal" id="interestModal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('interestModal')">&times;</span>
+            <h2 class="modal-title">🎨 兴趣爱好</h2>
+            <div class="modal-body">
+                <p>🎵 <strong>音乐：</strong> 敲代码必备，常听 Lo-Fi 和流行乐。</p>
+                <p>📷 <strong>摄影：</strong> 喜欢用手机记录生活中的光影和有趣的瞬间。</p>
+                <p>🎮 <strong>游戏：</strong> 偶尔会玩一些单机剧情游戏，像在看一部互动电影。</p>
             </div>
         </div>
     </div>
 
     <script>
-        // --- 获取 DOM 元素 ---
+        // --- 获取元素 ---
         const avatarBox = document.getElementById('avatarBox');
         const avatarText = document.getElementById('avatarText');
         const avatarImg = document.getElementById('avatarImg');
         const fileInput = document.getElementById('fileInput');
         
         const viewPhotoBtn = document.getElementById('viewPhotoBtn');
-        const lifeBtn = document.getElementById('lifeBtn');
         const resetBtn = document.getElementById('resetBtn');
         
         const imageModal = document.getElementById('imageModal');
         const modalImg = document.getElementById('modalImg');
-        const closeImgModal = document.getElementById('closeImgModal');
-        
-        const lifeModal = document.getElementById('lifeModal');
-        const closeLifeModal = document.getElementById('closeLifeModal');
 
-        // --- 功能 1：初始化加载本地照片 ---
+        // --- 弹窗控制函数 ---
+        function openModal(id) {
+            document.getElementById(id).classList.add('show');
+        }
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('show');
+        }
+
+        // --- 初始化加载本地照片 ---
         const savedImage = localStorage.getItem('stellaAvatar');
         if (savedImage) {
             avatarImg.src = savedImage;
@@ -316,7 +319,7 @@
             avatarText.style.display = 'none';
         }
 
-        // --- 功能 2：点击头像框触发上传 ---
+        // --- 点击头像框触发上传 ---
         avatarBox.addEventListener('click', () => {
             fileInput.click();
         });
@@ -336,30 +339,17 @@
             }
         });
 
-        // --- 功能 3：查看照片大图 ---
+        // --- 查看照片 ---
         viewPhotoBtn.addEventListener('click', () => {
             if (avatarImg.src && avatarImg.src !== window.location.href) {
                 modalImg.src = avatarImg.src;
-                imageModal.classList.add('show');
+                openModal('imageModal');
             } else {
                 alert('你还没有上传照片哦！点击上方 + 号上传吧。');
             }
         });
 
-        closeImgModal.addEventListener('click', () => {
-            imageModal.classList.remove('show');
-        });
-
-        // --- 功能 4：查看日常生活 ---
-        lifeBtn.addEventListener('click', () => {
-            lifeModal.classList.add('show');
-        });
-
-        closeLifeModal.addEventListener('click', () => {
-            lifeModal.classList.remove('show');
-        });
-
-        // --- 功能 5：重置照片 ---
+        // --- 重置照片 ---
         resetBtn.addEventListener('click', () => {
             if (confirm('确定要删除当前保存的照片吗？')) {
                 localStorage.removeItem('stellaAvatar');
@@ -370,10 +360,11 @@
             }
         });
 
-        // --- 点击弹窗外部自动关闭 ---
+        // --- 点击遮罩层关闭所有弹窗 ---
         window.addEventListener('click', (e) => {
-            if (e.target === imageModal) imageModal.classList.remove('show');
-            if (e.target === lifeModal) lifeModal.classList.remove('show');
+            if (e.target.classList.contains('modal')) {
+                e.target.classList.remove('show');
+            }
         });
     </script>
 </body>
