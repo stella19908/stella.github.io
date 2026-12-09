@@ -5,67 +5,126 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Stella 的专属空间</title>
     <style>
+        /* --- 1. 定义全局变量（方便切换主题） --- */
+        :root {
+            --bg-gradient: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #6b4c9a 100%);
+            --text-color: #ffffff;
+            --text-muted: rgba(255, 255, 255, 0.7);
+            --card-bg: rgba(255, 255, 255, 0.1);
+            --card-border: rgba(255, 255, 255, 0.2);
+            --input-bg: rgba(255, 255, 255, 0.1);
+            --input-border: rgba(255, 255, 255, 0.3);
+            --btn-primary-bg: #ffffff;
+            --btn-primary-text: #1e3c72;
+            --btn-outline-border: rgba(255, 255, 255, 0.5);
+            --btn-outline-text: #ffffff;
+            --modal-content-bg: #ffffff;
+            --modal-content-text: #333333;
+            --modal-title-color: #2a5298;
+            --modal-border: #eeeeee;
+        }
+
+        /* --- 浅色模式（Light Mode）覆盖变量 --- */
+        body.light-mode {
+            --bg-gradient: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
+            --text-color: #333333;
+            --text-muted: rgba(0, 0, 0, 0.6);
+            --card-bg: rgba(255, 255, 255, 0.6);
+            --card-border: rgba(255, 255, 255, 0.8);
+            --input-bg: rgba(255, 255, 255, 0.8);
+            --input-border: rgba(0, 0, 0, 0.1);
+            --btn-primary-bg: #2a5298;
+            --btn-primary-text: #ffffff;
+            --btn-outline-border: rgba(0, 0, 0, 0.3);
+            --btn-outline-text: #333333;
+            --modal-content-bg: #f8f9fa;
+            --modal-content-text: #333333;
+            --modal-title-color: #2a5298;
+            --modal-border: #cccccc;
+        }
+
         /* --- 全局样式 --- */
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif; }
         body {
-            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #6b4c9a 100%);
+            background: var(--bg-gradient);
             background-size: 200% 200%; animation: gradientBG 15s ease infinite;
             min-height: 100vh; display: flex; flex-direction: column; align-items: center;
-            color: #fff; padding: 40px 20px; overflow-x: hidden;
+            color: var(--text-color); padding: 40px 20px; overflow-x: hidden;
+            transition: background 0.5s ease, color 0.5s ease; /* 平滑过渡动画 */
         }
         @keyframes gradientBG { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
 
+        /* --- 主题切换按钮 --- */
+        .theme-toggle {
+            position: fixed;
+            top: 20px; right: 20px;
+            width: 50px; height: 50px;
+            border-radius: 50%;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            backdrop-filter: blur(10px);
+            font-size: 24px; cursor: pointer;
+            display: flex; justify-content: center; align-items: center;
+            transition: all 0.3s ease;
+            z-index: 999;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        .theme-toggle:hover { transform: scale(1.1) rotate(15deg); }
+
         /* --- 顶部大标题区 --- */
         .hero { text-align: center; margin-top: 5vh; margin-bottom: 40px; }
-        .hero h1 { font-size: 3.5rem; letter-spacing: 2px; margin-bottom: 15px; text-shadow: 0 4px 15px rgba(0,0,0,0.3); }
-        .hero p { font-size: 1.2rem; color: rgba(255, 255, 255, 0.8); }
+        .hero h1 { font-size: 3.5rem; letter-spacing: 2px; margin-bottom: 15px; text-shadow: 0 4px 15px rgba(0,0,0,0.15); }
+        .hero p { font-size: 1.2rem; color: var(--text-muted); }
 
         /* --- 主卡片区 --- */
         .profile-card {
-            background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 24px;
+            background: var(--card-bg); backdrop-filter: blur(10px);
+            border: 1px solid var(--card-border); border-radius: 24px;
             padding: 40px; width: 100%; max-width: 650px; text-align: center;
-            box-shadow: 0 15px 35px rgba(0,0,0,0.2); margin-bottom: 30px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15); margin-bottom: 30px;
+            transition: background 0.5s ease, border 0.5s ease;
         }
 
         /* --- 头像上传区 --- */
         .avatar-wrap {
             width: 130px; height: 130px; margin: 0 auto 15px; border-radius: 50%;
-            background: rgba(255, 255, 255, 0.2); border: 3px dashed rgba(255, 255, 255, 0.5);
+            background: var(--input-bg); border: 3px dashed var(--input-border);
             display: flex; justify-content: center; align-items: center; cursor: pointer; overflow: hidden; transition: all 0.3s;
         }
-        .avatar-wrap:hover { background: rgba(255, 255, 255, 0.3); border-color: #fff; }
+        .avatar-wrap:hover { border-color: var(--text-color); }
         .avatar-wrap img { width: 100%; height: 100%; object-fit: cover; display: none; }
-        .avatar-wrap span { font-size: 40px; font-weight: bold; color: #fff; }
-        .upload-tip { font-size: 0.9rem; color: rgba(255, 255, 255, 0.6); margin-bottom: 25px; }
+        .avatar-wrap span { font-size: 40px; font-weight: bold; color: var(--text-color); }
+        .upload-tip { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 25px; }
 
         /* --- 按钮通用样式 --- */
         .btn { padding: 12px 20px; border-radius: 12px; border: none; font-size: 1rem; font-weight: bold; cursor: pointer; transition: all 0.3s; display: flex; justify-content: center; align-items: center; gap: 8px; }
-        .btn-primary { background: #fff; color: #1e3c72; }
-        .btn-primary:hover { background: #e0e0e0; box-shadow: 0 0 15px rgba(255, 255, 255, 0.5); }
-        .btn-outline { background: transparent; color: #fff; border: 2px solid rgba(255, 255, 255, 0.5); }
-        .btn-outline:hover { border-color: #fff; background: rgba(255, 255, 255, 0.1); }
-        .btn-danger { background: rgba(255, 100, 100, 0.2); color: #ffb3b3; border: 1px solid rgba(255, 100, 100, 0.3); }
-        .btn-danger:hover { background: rgba(255, 100, 100, 0.4); color: #fff; }
+        .btn-primary { background: var(--btn-primary-bg); color: var(--btn-primary-text); }
+        .btn-primary:hover { opacity: 0.9; box-shadow: 0 0 15px rgba(150, 150, 150, 0.5); }
+        .btn-outline { background: transparent; color: var(--btn-outline-text); border: 2px solid var(--btn-outline-border); }
+        .btn-outline:hover { border-color: var(--text-color); background: var(--card-bg); }
+        .btn-danger { background: rgba(255, 100, 100, 0.2); color: #ff6b6b; border: 1px solid rgba(255, 100, 100, 0.3); }
+        .btn-danger:hover { background: rgba(255, 100, 100, 0.3); }
 
         .action-row { display: flex; gap: 15px; margin-bottom: 15px; }
         .action-row .btn { flex: 1; }
         .category-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
 
-        /* --- 留言评论区样式 --- */
+        /* --- 留言评论区 --- */
         .comment-section {
-            background: rgba(0, 0, 0, 0.3); backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 24px;
-            padding: 30px; width: 100%; max-width: 650px; box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            background: var(--card-bg); backdrop-filter: blur(10px);
+            border: 1px solid var(--card-border); border-radius: 24px;
+            padding: 30px; width: 100%; max-width: 650px; box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+            transition: background 0.5s ease;
         }
-        .comment-title { font-size: 1.5rem; margin-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.2); padding-bottom: 10px; }
+        .comment-title { font-size: 1.5rem; margin-bottom: 20px; border-bottom: 1px solid var(--card-border); padding-bottom: 10px; }
         
         .input-group { margin-bottom: 15px; }
         .input-group input[type="text"], .input-group textarea {
-            width: 100%; padding: 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.3);
-            background: rgba(255,255,255,0.1); color: #fff; font-size: 1rem; outline: none; resize: vertical;
+            width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--input-border);
+            background: var(--input-bg); color: var(--text-color); font-size: 1rem; outline: none; resize: vertical;
+            transition: background 0.3s, color 0.3s;
         }
-        .input-group input::placeholder, .input-group textarea::placeholder { color: rgba(255,255,255,0.5); }
+        .input-group input::placeholder, .input-group textarea::placeholder { color: var(--text-muted); }
         .input-group textarea { min-height: 80px; }
 
         .emoji-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 15px; }
@@ -74,49 +133,51 @@
 
         .submit-row { display: flex; justify-content: space-between; align-items: center; }
         
-        /* 图片上传按钮特殊样式 */
         .upload-img-label {
             display: inline-flex; align-items: center; gap: 5px; padding: 10px 15px;
-            background: rgba(255,255,255,0.1); border: 1px dashed rgba(255,255,255,0.4);
+            background: var(--input-bg); border: 1px dashed var(--input-border);
             border-radius: 12px; cursor: pointer; transition: all 0.3s; font-size: 0.9rem;
+            color: var(--text-color);
         }
-        .upload-img-label:hover { background: rgba(255,255,255,0.2); border-color: #fff; }
+        .upload-img-label:hover { border-color: var(--text-color); }
         #commentImageInput { display: none; }
         .img-preview-container { display: none; margin-top: 10px; }
-        .img-preview-container img { max-width: 150px; border-radius: 8px; border: 2px solid rgba(255,255,255,0.5); }
+        .img-preview-container img { max-width: 150px; border-radius: 8px; border: 2px solid var(--card-border); }
 
-        /* 留言列表展示区 */
         .comment-list { margin-top: 30px; display: flex; flex-direction: column; gap: 15px; }
         .comment-item {
-            background: rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 15px;
-            border-left: 4px solid #fff; animation: fadeIn 0.5s ease;
+            background: var(--input-bg); border-radius: 12px; padding: 15px;
+            border-left: 4px solid var(--btn-primary-bg); animation: fadeIn 0.5s ease;
         }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-        .comment-header { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.9rem; color: #ddd; }
-        .comment-name { font-weight: bold; color: #fff; }
-        .comment-time { font-size: 0.8rem; color: #bbb; }
-        .comment-text { font-size: 1rem; line-height: 1.5; word-break: break-all; }
+        .comment-header { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.9rem; color: var(--text-muted); }
+        .comment-name { font-weight: bold; color: var(--text-color); }
+        .comment-text { font-size: 1rem; line-height: 1.5; word-break: break-all; color: var(--text-color); }
         .comment-img { max-width: 100%; border-radius: 8px; margin-top: 10px; max-height: 200px; object-fit: contain; }
 
         /* --- 弹窗 --- */
-        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(5px); justify-content: center; align-items: center; z-index: 1000; opacity: 0; transition: opacity 0.3s ease; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(5px); justify-content: center; align-items: center; z-index: 1000; opacity: 0; transition: opacity 0.3s ease; }
         .modal.show { display: flex; opacity: 1; }
-        .modal-content { background: #fff; color: #333; padding: 40px; border-radius: 24px; max-width: 500px; width: 90%; position: relative; max-height: 80vh; overflow-y: auto; box-shadow: 0 10px 40px rgba(0,0,0,0.5); }
+        .modal-content { background: var(--modal-content-bg); color: var(--modal-content-text); padding: 40px; border-radius: 24px; max-width: 500px; width: 90%; position: relative; max-height: 80vh; overflow-y: auto; box-shadow: 0 10px 40px rgba(0,0,0,0.3); transition: background 0.3s; }
         .close-btn { position: absolute; top: 15px; right: 20px; font-size: 30px; cursor: pointer; color: #999; line-height: 1; }
         .close-btn:hover { color: #333; }
         #modalImg { max-width: 90vw; max-height: 85vh; border-radius: 12px; }
-        .modal-title { font-size: 1.8rem; color: #2a5298; margin-bottom: 20px; text-align: center; border-bottom: 2px solid #eee; padding-bottom: 10px; }
-        .modal-body p { font-size: 1rem; color: #555; line-height: 1.8; margin-bottom: 15px; }
+        .modal-title { font-size: 1.8rem; color: var(--modal-title-color); margin-bottom: 20px; text-align: center; border-bottom: 2px solid var(--modal-border); padding-bottom: 10px; }
+        .modal-body p { font-size: 1rem; line-height: 1.8; margin-bottom: 15px; }
     </style>
 </head>
 <body>
+
+    <!-- 右上角主题切换按钮 -->
+    <button class="theme-toggle" id="themeToggle" title="切换明暗主题">
+        <span id="themeIcon">🌙</span>
+    </button>
 
     <div class="hero">
         <h1>Stella's Space</h1>
         <p>欢迎来到我的全屏个人空间</p>
     </div>
 
-    <!-- 个人资料卡片 -->
     <div class="profile-card">
         <input type="file" id="fileInput" accept="image/*" style="display: none;">
         <div class="avatar-wrap" id="avatarBox" title="点击上传照片">
@@ -137,38 +198,26 @@
         </div>
     </div>
 
-    <!-- 留言评论区 -->
     <div class="comment-section">
         <h2 class="comment-title">💬 留言互动区</h2>
         
         <div class="input-group">
             <input type="text" id="commentName" placeholder="你的昵称（选填）">
         </div>
-        
         <div class="input-group">
             <textarea id="commentText" placeholder="写点什么吧..."></textarea>
         </div>
 
-        <!-- Emoji 快捷栏 -->
         <div class="emoji-bar" id="emojiBar">
-            <button class="emoji-btn">😀</button>
-            <button class="emoji-btn">😂</button>
-            <button class="emoji-btn">🥰</button>
-            <button class="emoji-btn">😎</button>
-            <button class="emoji-btn">🤔</button>
-            <button class="emoji-btn">👍</button>
-            <button class="emoji-btn">🔥</button>
-            <button class="emoji-btn">🎉</button>
-            <button class="emoji-btn">💖</button>
+            <button class="emoji-btn">😀</button><button class="emoji-btn">😂</button><button class="emoji-btn">🥰</button>
+            <button class="emoji-btn">😎</button><button class="emoji-btn">🤔</button><button class="emoji-btn">👍</button>
+            <button class="emoji-btn">🔥</button><button class="emoji-btn">🎉</button><button class="emoji-btn">💖</button>
             <button class="emoji-btn">🌟</button>
         </div>
 
-        <!-- 底部：图片上传 + 提交按钮 -->
         <div class="submit-row">
             <div>
-                <label for="commentImageInput" class="upload-img-label">
-                    📷 添加照片
-                </label>
+                <label for="commentImageInput" class="upload-img-label">📷 添加照片</label>
                 <input type="file" id="commentImageInput" accept="image/*">
                 <div class="img-preview-container" id="imgPreviewContainer">
                     <img id="commentImgPreview" src="" alt="预览">
@@ -177,60 +226,70 @@
             <button class="btn btn-primary" id="submitCommentBtn" style="padding: 10px 30px;">发布留言</button>
         </div>
 
-        <!-- 留言列表 -->
-        <div class="comment-list" id="commentList">
-            <!-- 动态生成的留言会插在这里 -->
-        </div>
+        <div class="comment-list" id="commentList"></div>
     </div>
 
-    <!-- 弹窗 1：查看大图 -->
+    <!-- 弹窗 -->
     <div class="modal" id="imageModal">
         <span class="close-btn" style="color: white; top: 20px; right: 30px;" onclick="closeModal('imageModal')">&times;</span>
         <img id="modalImg" src="" alt="照片大图">
     </div>
-
-    <!-- 弹窗 2/3/4：学习、生活、兴趣 -->
     <div class="modal" id="studyModal">
         <div class="modal-content">
             <span class="close-btn" onclick="closeModal('studyModal')">&times;</span>
             <h2 class="modal-title">📚 学习记录</h2>
-            <div class="modal-body">
-                <p>目前主攻方向是前端开发。从最开始的 HTML 标签，到现在能写出带有 CSS 动画和 JavaScript 交互的网页，感觉非常有成就感。</p>
-                <p>最近在 GitHub 上建了这个专属空间，记录自己的学习轨迹。下一个目标是深入学习 Vue 或 React！</p>
-            </div>
+            <div class="modal-body"><p>目前主攻方向是前端开发...</p><p>最近在 GitHub 上建了这个专属空间，记录自己的学习轨迹。</p></div>
         </div>
     </div>
-
     <div class="modal" id="lifeModal">
         <div class="modal-content">
             <span class="close-btn" onclick="closeModal('lifeModal')">&times;</span>
             <h2 class="modal-title">☕ 日常生活</h2>
-            <div class="modal-body">
-                <p>周末喜欢找一家安静的咖啡店，点一杯拿铁，带上电脑或者一本书，享受属于自己的慢节奏时光。</p>
-                <p>偶尔也会去逛展、看场电影，或者和朋友一起去吃一顿好吃的火锅，给忙碌的生活充充电。</p>
-            </div>
+            <div class="modal-body"><p>周末喜欢找一家安静的咖啡店，点一杯拿铁，带上电脑或者一本书。</p></div>
         </div>
     </div>
-
     <div class="modal" id="interestModal">
         <div class="modal-content">
             <span class="close-btn" onclick="closeModal('interestModal')">&times;</span>
             <h2 class="modal-title">🎨 兴趣爱好</h2>
-            <div class="modal-body">
-                <p>🎵 <strong>音乐：</strong> 敲代码必备，常听 Lo-Fi 和流行乐。</p>
-                <p>📷 <strong>摄影：</strong> 喜欢用手机记录生活中的光影和有趣的瞬间。</p>
-                <p>🎮 <strong>游戏：</strong> 偶尔会玩一些单机剧情游戏，像在看一部互动电影。</p>
-            </div>
+            <div class="modal-body"><p>🎵 <strong>音乐：</strong> 敲代码必备，常听 Lo-Fi 和流行乐。</p><p>📷 <strong>摄影：</strong> 喜欢用手机记录生活中的光影。</p></div>
         </div>
     </div>
 
     <script>
-        // --- 弹窗控制 ---
+        // --- 1. 明暗主题切换逻辑 ---
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+        
+        // 检查本地有没有保存过主题设置
+        const currentTheme = localStorage.getItem('stellaTheme');
+        if (currentTheme === 'light') {
+            document.body.classList.add('light-mode');
+            themeIcon.innerText = '☀️'; // 浅色模式显示太阳
+        } else {
+            themeIcon.innerText = '🌙'; // 深色模式显示月亮
+        }
+
+        // 点击切换
+        themeToggle.addEventListener('click', () => {
+            document.body.classList.toggle('light-mode');
+            
+            // 判断当前是不是浅色模式
+            if (document.body.classList.contains('light-mode')) {
+                themeIcon.innerText = '☀️';
+                localStorage.setItem('stellaTheme', 'light');
+            } else {
+                themeIcon.innerText = '🌙';
+                localStorage.setItem('stellaTheme', 'dark');
+            }
+        });
+
+        // --- 2. 弹窗控制 ---
         function openModal(id) { document.getElementById(id).classList.add('show'); }
         function closeModal(id) { document.getElementById(id).classList.remove('show'); }
         window.addEventListener('click', (e) => { if (e.target.classList.contains('modal')) { e.target.classList.remove('show'); } });
 
-        // --- 头像上传逻辑 ---
+        // --- 3. 头像上传逻辑 ---
         const avatarBox = document.getElementById('avatarBox');
         const avatarText = document.getElementById('avatarText');
         const avatarImg = document.getElementById('avatarImg');
@@ -239,7 +298,6 @@
         const resetBtn = document.getElementById('resetBtn');
         const modalImg = document.getElementById('modalImg');
 
-        // 加载本地头像
         const savedImage = localStorage.getItem('stellaAvatar');
         if (savedImage) { avatarImg.src = savedImage; avatarImg.style.display = 'block'; avatarText.style.display = 'none'; }
 
@@ -271,17 +329,15 @@
             }
         });
 
-        // --- 留言评论区逻辑 ---
+        // --- 4. 留言评论区逻辑 ---
         const commentName = document.getElementById('commentName');
         const commentText = document.getElementById('commentText');
         const commentList = document.getElementById('commentList');
         const submitCommentBtn = document.getElementById('submitCommentBtn');
-        
-        // 评论图片上传逻辑
         const commentImageInput = document.getElementById('commentImageInput');
         const imgPreviewContainer = document.getElementById('imgPreviewContainer');
         const commentImgPreview = document.getElementById('commentImgPreview');
-        let currentCommentImgBase64 = ""; // 暂存当前选择的图片
+        let currentCommentImgBase64 = "";
 
         commentImageInput.addEventListener('change', (e) => {
             const file = e.target.files[0];
@@ -299,35 +355,25 @@
             }
         });
 
-        // Emoji 点击插入逻辑
-        const emojiBtns = document.querySelectorAll('.emoji-btn');
-        emojiBtns.forEach(btn => {
+        document.querySelectorAll('.emoji-btn').forEach(btn => {
             btn.addEventListener('click', (e) => {
-                e.preventDefault(); // 防止默认行为
-                // 将表情追加到文本框末尾
+                e.preventDefault();
                 commentText.value += btn.innerText;
-                // 让文本框重新获取焦点
                 commentText.focus();
             });
         });
 
-        // 渲染留言列表
         function renderComments() {
             commentList.innerHTML = '';
             let comments = JSON.parse(localStorage.getItem('stellaComments')) || [];
-            
             if (comments.length === 0) {
-                commentList.innerHTML = '<p style="color:rgba(255,255,255,0.5); text-align:center;">暂无留言，快来抢沙发吧！</p>';
+                commentList.innerHTML = '<p style="color:var(--text-muted); text-align:center;">暂无留言，快来抢沙发吧！</p>';
                 return;
             }
-
             comments.forEach(c => {
                 const item = document.createElement('div');
                 item.className = 'comment-item';
-                
-                // 图片 HTML
                 let imgHtml = c.img ? `<img src="${c.img}" class="comment-img" alt="留言图片">` : '';
-                
                 item.innerHTML = `
                     <div class="comment-header">
                         <span class="comment-name">${c.name || '匿名网友'}</span>
@@ -340,48 +386,24 @@
             });
         }
 
-        // 发布留言
         submitCommentBtn.addEventListener('click', () => {
             const name = commentName.value.trim();
             const text = commentText.value.trim();
             const img = currentCommentImgBase64;
 
-            if (!text && !img) {
-                alert('留言内容和图片不能都为空哦！');
-                return;
-            }
+            if (!text && !img) { alert('留言内容和图片不能都为空哦！'); return; }
 
-            // 获取当前时间
             const now = new Date();
             const timeStr = `${now.getMonth() + 1}月${now.getDate()}日 ${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
-
-            // 获取旧留言
             let comments = JSON.parse(localStorage.getItem('stellaComments')) || [];
-            
-            // 添加新留言到最前面
-            comments.unshift({
-                name: name,
-                text: text,
-                img: img,
-                time: timeStr
-            });
-
-            // 保存到本地
+            comments.unshift({ name: name, text: text, img: img, time: timeStr });
             localStorage.setItem('stellaComments', JSON.stringify(comments));
 
-            // 清空输入框和预览
-            commentName.value = '';
-            commentText.value = '';
-            commentImageInput.value = '';
-            currentCommentImgBase64 = '';
-            imgPreviewContainer.style.display = 'none';
-            commentImgPreview.src = '';
-
-            // 重新渲染列表
+            commentName.value = ''; commentText.value = ''; commentImageInput.value = '';
+            currentCommentImgBase64 = ''; imgPreviewContainer.style.display = 'none'; commentImgPreview.src = '';
             renderComments();
         });
 
-        // 页面加载时渲染已有留言
         renderComments();
     </script>
 </body>
